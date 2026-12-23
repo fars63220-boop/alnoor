@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة ملازمي - جامعة النور | علم النفس السريري</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- خط Cairo العربي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 flex flex-col">
+
+    <!-- ======================== شاشة دخول الطالب (الخانة الأولى) ======================== -->
+    <div id="student-gate" class="fixed inset-0 z-50 bg-gradient-to-br from-blue-950 via-blue-900 to-slate-950 flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-white/10 p-6 sm:p-8 text-center space-y-6 animate-fade-in">
+            <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-blue-900 to-indigo-700 text-white flex items-center justify-center mx-auto text-3xl shadow-lg shadow-blue-900/30">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div class="space-y-1.5">
+                <h1 class="text-2xl font-black text-slate-900 dark:text-white">بوابة ملازمي - جامعة النور</h1>
+                <p class="text-xs sm:text-sm font-semibold text-blue-800 dark:text-blue-400">قسم علم النفس السريري</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 pt-1">أدخل رمز الدخول للوصول إلى الملازم والجدول</p>
+            </div>
+            <form onsubmit="handleStudentLogin(event)" class="space-y-4">
+                <input id="student-pass-input" type="password" inputmode="numeric" required placeholder="أدخل رمز الطلاب"
+                    class="w-full text-center tracking-widest text-lg font-black bg-slate-100 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3.5 focus:outline-none focus:border-blue-800 dark:focus:border-blue-400 transition">
+                <p id="student-login-error" class="hidden text-xs font-bold text-rose-600 dark:text-rose-400">
+                    <i class="fa-solid fa-circle-exclamation ml-1"></i> رمز الدخول غير صحيح، حاول مرة أخرى.
+                </p>
+                <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-blue-900/25 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i> دخول إلى البوابة
+                </button>
+            </form>
+            <p class="text-center text-xs font-black text-amber-600">✨ الموقع بتصميم فارس صهيب ✨</p>
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+                <span>العام الدراسي 2026 - 2027</span>
+                <button onclick="openSettingsDrawer()" class="text-blue-800 dark:text-blue-400 font-bold hover:underline flex items-center gap-1">
+                    <i class="fa-solid fa-shield-halved"></i> دخول الممثل / المدير
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== شريط التنبيه العلوي ======================== -->
+    <div id="announcement-bar" class="bg-blue-950 text-white text-xs sm:text-sm py-2 px-4 border-b border-blue-800/60">
+        <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 text-center font-semibold">
+            <i class="fa-solid fa-bullhorn text-amber-400 shrink-0"></i>
+            <span id="announcement-text">مرحباً بكم في بوابة ملازمي - جامعة النور (قسم علم النفس السريري).</span>
+        </div>
+    </div>
+
+    <!-- ======================== الهيدر والتبويبات ======================== -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-900 to-indigo-800 text-white flex items-center justify-center shrink-0 shadow-sm">
+                    <i class="fa-solid fa-book-open-reader"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-black text-sm sm:text-base text-slate-900 dark:text-white truncate">بوابة ملازمي - جامعة النور</h1>
+                    <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">علم النفس السريري</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="toggleTheme()" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center justify-center" title="تبديل الوضع الليلي">
+                    <i id="theme-icon" class="fa-solid fa-moon"></i>
+                </button>
+                <button onclick="openSettingsDrawer()" class="px-3.5 h-10 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-gear"></i>
+                    <span class="hidden sm:inline">الإعدادات</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- شريط التبويبات الرئيسية -->
+        <nav id="main-tabs-bar" class="max-w-7xl mx-auto px-2 sm:px-4 flex items-center gap-1 overflow-x-auto no-scrollbar border-t border-slate-100 dark:border-slate-800/80">
+            <button data-tab="subjects" onclick="switchTab('subjects')" class="nav-tab shrink-0 px-3.5 sm:px-4 py-3 text-xs sm:text-sm font-bold border-b-2 transition flex items-center gap-2">
+                <i class="fa-solid fa-layer-group"></i> المواد والملازم
+            </button>
+            <button data-tab="favorites" onclick="switchTab('favorites')" class="nav-tab shrink-0 px-3.5 sm:px-4 py-3 text-xs sm:text-sm font-bold border-b-2 transition flex items-center gap-2">
+                <i class="fa-solid fa-star text-amber-500"></i> المفضلة
+                <span id="fav-badge" class="hidden bg-amber-500 text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
+            </button>
+            <button data-tab="schedule" onclick="switchTab('schedule')" class="nav-tab shrink-0 px-3.5 sm:px-4 py-3 text-xs sm:text-sm font-bold border-b-2 transition flex items-center gap-2">
+                <i class="fa-solid fa-calendar-days text-blue-600"></i> جدول الدروس والأيام
+            </button>
+            <button data-tab="exams" onclick="switchTab('exams')" class="nav-tab shrink-0 px-3.5 sm:px-4 py-3 text-xs sm:text-sm font-bold border-b-2 transition flex items-center gap-2">
+                <i class="fa-solid fa-clipboard-list text-rose-500"></i> الامتحانات
+                <span id="exams-badge" class="hidden bg-rose-500 text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
+            </button>
+            <button data-tab="polls" onclick="switchTab('polls')" class="nav-tab shrink-0 px-3.5 sm:px-4 py-3 text-xs sm:text-sm font-bold border-b-2 transition flex items-center gap-2">
+                <i class="fa-solid fa-square-poll-vertical text-indigo-500"></i> التصويت
+            </button>
+            <button data-tab="links" onclick="switchTab('links')" class="nav-tab shrink-0 px-3.5 sm:px-4 py-3 text-xs sm:text-sm font-bold border-b-2 transition flex items-center gap-2">
+                <i class="fa-solid fa-link text-emerald-500"></i> الروابط
+            </button>
+            <button data-tab="media" onclick="switchTab('media')" class="nav-tab shrink-0 px-3.5 sm:px-4 py-3 text-xs sm:text-sm font-bold border-b-2 transition flex items-center gap-2"><i class="fa-solid fa-photo-film"></i> الوسائط</button>
+            <button data-tab="reports" onclick="switchTab('reports')" class="nav-tab shrink-0 px-3.5 sm:px-4 py-3 text-xs sm:text-sm font-bold border-b-2 transition flex items-center gap-2"><i class="fa-solid fa-bullhorn"></i> الإبلاغات</button>
+        </nav>
+    </header>
+
+    <!-- ======================== المحتوى الرئيسي ======================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+
+        <!-- 1. تبويب المواد والملازم -->
+        <section id="tab-subjects" class="space-y-5 animate-fade-in">
+            <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                <div class="relative flex-1 max-w-md">
+                    <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input id="global-search-input" type="text" oninput="handleSearch(this.value)" placeholder="ابحث عن ملزمة أو اسم مادة..."
+                        class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl pr-10 pl-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-800">
+                </div>
+                <div id="day-filters" class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                    <button onclick="filterByDay('الكل')" data-day="الكل" class="day-chip shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition bg-blue-900 text-white">الكل</button>
+                    <button onclick="filterByDay('السبت')" data-day="السبت" class="day-chip shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">السبت</button>
+                    <button onclick="filterByDay('الأحد')" data-day="الأحد" class="day-chip shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">الأحد</button>
+                    <button onclick="filterByDay('الاثنين')" data-day="الاثنين" class="day-chip shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">الاثنين</button>
+                    <button onclick="filterByDay('الثلاثاء')" data-day="الثلاثاء" class="day-chip shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">الثلاثاء</button>
+                </div>
+            </div>
+
+            <div id="search-results-container" class="hidden space-y-3"></div>
+            <div id="subjects-grid-view" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+            <div id="subject-detail-view" class="hidden space-y-4">
+                <button onclick="backToSubjects()" class="inline-flex items-center gap-2 text-sm font-bold text-blue-900 dark:text-blue-400 hover:underline">
+                    <i class="fa-solid fa-arrow-right"></i> العودة إلى قائمة المواد
+                </button>
+                <div id="subject-detail-header" class="bg-gradient-to-l from-blue-950 to-blue-800 text-white rounded-3xl p-5 sm:p-6 shadow-md"></div>
+                <div id="subject-pdfs-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- 2. تبويب المفضلة -->
+        <section id="tab-favorites" class="hidden space-y-5 animate-fade-in">
+            <div>
+                <h2 class="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-star text-amber-500"></i> الملازم المفضلة
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">الملازم التي قمت بتثبيتها للوصول السريع وقت الدراسة والامتحان.</p>
+            </div>
+            <div id="favorites-list" class="space-y-3"></div>
+        </section>
+
+        <!-- 3. تبويب جدول الدروس والأيام -->
+        <section id="tab-schedule" class="hidden space-y-5 animate-fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-days text-blue-700 dark:text-blue-400"></i> جدول الدروس والأيام
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">الجدول الأسبوعي الرسمي • الفصل الدراسي الأول 2026-2027</p>
+                </div>
+                <span id="sync-status-badge" class="hidden text-xs font-bold text-emerald-600 dark:text-emerald-400"></span>
+            </div>
+            <div id="schedule-table-wrapper" class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-x-auto"></div>
+            <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded-2xl p-4 text-xs sm:text-sm text-amber-800 dark:text-amber-200 flex items-center gap-3">
+                <i class="fa-solid fa-circle-info text-lg shrink-0"></i>
+                <span>يوم <strong>الأربعاء</strong> عطلة / لا توجد محاضرات مجدولة حسب الجدول الرسمي للقسم.</span>
+            </div>
+        </section>
+
+        <!-- 4. تبويب الامتحانات -->
+        <section id="tab-exams" class="hidden space-y-5 animate-fade-in">
+            <div>
+                <h2 class="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-list text-rose-500"></i> الامتحانات والملاحظات
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">مواعيد الامتحانات، العد التنازلي، والملاحظات الصادرة من ممثل المرحلة.</p>
+            </div>
+            <div id="exams-list" class="space-y-4"></div>
+        </section>
+
+        <!-- 5. تبويب التصويت (Polls) -->
+        <section id="tab-polls" class="hidden space-y-5 animate-fade-in">
+            <div>
+                <h2 class="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-square-poll-vertical text-indigo-500"></i> التصويت واستطلاعات الرأي
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">صوّت مرة واحدة لكل استطلاع وشاهد النتائج المباشرة.</p>
+            </div>
+            <div id="polls-list" class="space-y-4"></div>
+        </section>
+
+        <!-- 6. تبويب الروابط المهمة (Quick Links) -->
+        <section id="tab-links" class="hidden space-y-5 animate-fade-in">
+            <div>
+                <h2 class="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-link text-emerald-500"></i> الروابط المهمة
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">كروبات الواتساب، التليغرام، والمصادر الخارجية المعتمدة للمرحلة.</p>
+            </div>
+            <div id="links-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+
+        <!-- الوسائط المنشورة -->
+        <section id="tab-media" class="space-y-4 animate-fade-in">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800">
+                <h2 class="font-black text-lg mb-1"><i class="fa-solid fa-photo-film text-blue-700 ml-2"></i>الصور والفيديوهات والتسجيلات الصوتية</h2>
+                <p class="text-xs text-slate-500">المواد التي ينشرها الممثل أو المسؤول تظهر لجميع الطلبة.</p>
+            </div>
+            <div id="public-media-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+        <section id="tab-reports" class="space-y-4 animate-fade-in">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800">
+                <h2 class="font-black text-lg mb-1"><i class="fa-solid fa-bullhorn text-rose-600 ml-2"></i>الإبلاغات والتنويهات الرسمية</h2>
+                <p class="text-xs text-slate-500">يمكن للجميع مشاهدة الإبلاغات المنشورة، وإضافتها متاحة للمسؤول فقط.</p>
+            </div>
+            <div id="public-reports-list" class="space-y-3"></div>
+        </section>
+
+        <!-- 7. لوحة تحكم الممثل والمدير -->
+        <section id="tab-admin" class="hidden space-y-6 animate-fade-in">
+            <div class="bg-gradient-to-l from-blue-950 via-blue-900 to-indigo-900 text-white rounded-3xl p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 bg-white/15 px-3 py-1 rounded-full text-xs font-bold mb-2">
+                        <i class="fa-solid fa-shield-halved text-amber-300"></i>
+                        <span id="role-badge-text">لوحة تحكم الممثل</span>
+                    </div>
+                    <h2 class="text-xl font-black">إدارة بوابة ملازمي <span id="app-version-label" class="text-xs font-bold bg-white/20 px-2 py-0.5 rounded-full mr-1">v1</span></h2>
+                    <p class="text-xs sm:text-sm text-blue-100/80 mt-1">تُحفظ ملفات PDF في IndexedDB وتُحفظ الإعلانات والإعدادات في المتصفح.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button onclick="exitAdminMode()" class="bg-white/15 hover:bg-white/25 text-white px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-house"></i> العودة للقائمة الرئيسية
+                    </button>
+                    <button id="admin-logout-btn" onclick="logoutAdminSession()" class="hidden bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج
+                    </button>
+                </div>
+            </div>
+
+            <!-- رفع ملزمة + التنبيه العلوي + الإعلان المنبثق -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+                    <h3 class="font-bold text-base flex items-center gap-2 text-slate-900 dark:text-white">
+                        <i class="fa-solid fa-cloud-arrow-up text-blue-700"></i> رفع ملزمة PDF جديدة
+                    </h3>
+                    <form onsubmit="handleUploadPdf(event)" class="space-y-3">
+                        <select id="upload-subject-id" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-800"></select>
+                        <input id="upload-title-input" required type="text" placeholder="عنوان الملزمة (مثال: المحاضرة الأولى - المدخل)" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-800">
+                        <input id="upload-file-input" required type="file" accept="application/pdf" class="w-full text-xs bg-slate-50 dark:bg-slate-800 border border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-3 cursor-pointer">
+                        <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white py-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-upload"></i> حفظ ونشر الملزمة
+                        </button>
+                    </form>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+                        <h3 class="font-bold text-base flex items-center gap-2 text-slate-900 dark:text-white">
+                            <i class="fa-solid fa-bullhorn text-amber-500"></i> شريط التنبيه العلوي
+                        </h3>
+                        <input id="admin-announcement-input" type="text" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-800">
+                        <button onclick="saveAnnouncement()" class="w-full bg-amber-500 hover:bg-amber-600 text-white py-2.5 rounded-xl font-bold text-sm transition">
+                            حفظ التنبيه العلوي
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="font-bold text-base flex items-center gap-2 text-slate-900 dark:text-white">
+                                <i class="fa-solid fa-window-restore text-blue-600"></i> الإعلان المنبثق (24 ساعة)
+                            </h3>
+                            <label class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer">
+                                <input id="popup-enabled-input" type="checkbox" class="rounded text-blue-900"> تفعيل
+                            </label>
+                        </div>
+                        <input id="popup-title-input" type="text" placeholder="جامعة النور علم نفس سريري" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm">
+                        <div class="flex gap-2">
+                            <button onclick="showPopupAnnouncement(true)" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold">معاينة</button>
+                            <button onclick="savePopupSettings()" class="flex-1 px-4 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">حفظ الإعلان</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إضافة / تعديل إعلان امتحان -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+                <h3 class="font-bold text-base flex items-center gap-2 text-slate-900 dark:text-white">
+                    <i class="fa-solid fa-pen-to-square text-rose-500"></i> إضافة / تعديل إعلان امتحان أو ملاحظة
+                </h3>
+                <form onsubmit="handleSaveExam(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input id="exam-edit-id" type="hidden">
+                    <input id="exam-title-input" required type="text" placeholder="عنوان الامتحان / المادة" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm">
+                    <input id="exam-date-input" required type="text" placeholder="وصف الموعد (مثال: الأحد - 9:00 صباحاً)" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm">
+                    <input id="exam-iso-input" type="date" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm" title="تاريخ العد التنازلي">
+                    <textarea id="exam-notes-input" rows="2" placeholder="تفاصيل إضافية (رقم القاعة، المادة الداخلة، ملاحظات)..." class="sm:col-span-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm resize-none"></textarea>
+                    <div class="sm:col-span-3 flex gap-2">
+                        <button type="submit" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl font-bold text-sm transition">
+                            <i class="fa-solid fa-floppy-disk ml-1"></i> حفظ الإعلان
+                        </button>
+                        <button type="button" onclick="resetExamForm()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">مسح</button>
+                    </div>
+                </form>
+                <div id="admin-exams-list" class="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800"></div>
+            </div>
+
+            <!-- إدارة التصويت + الروابط المهمة -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+                    <h3 class="font-bold text-base flex items-center gap-2 text-slate-900 dark:text-white">
+                        <i class="fa-solid fa-square-poll-vertical text-indigo-500"></i> إنشاء تصويت جديد
+                    </h3>
+                    <form onsubmit="handleCreatePoll(event)" class="space-y-3">
+                        <input id="poll-question-input" required type="text" placeholder="السؤال (مثال: أي موعد يناسبكم للكويز؟)" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <textarea id="poll-options-input" required rows="3" placeholder="اكتب كل خيار في سطر منفصل&#10;الأحد&#10;الاثنين&#10;الثلاثاء" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+                        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl font-bold text-sm transition">
+                            <i class="fa-solid fa-plus ml-1"></i> نشر التصويت
+                        </button>
+                    </form>
+                    <div id="admin-polls-list" class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800"></div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+                    <h3 class="font-bold text-base flex items-center gap-2 text-slate-900 dark:text-white">
+                        <i class="fa-solid fa-link text-emerald-500"></i> إضافة رابط مهم
+                    </h3>
+                    <form onsubmit="handleAddLink(event)" class="space-y-3">
+                        <input id="link-title-input" required type="text" placeholder="عنوان الرابط (مثال: كروب واتساب المرحلة)" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <input id="link-url-input" required type="url" dir="ltr" placeholder="https://chat.whatsapp.com/..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <select id="link-type-input" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="whatsapp">واتساب (WhatsApp)</option>
+                            <option value="telegram">تليغرام (Telegram)</option>
+                            <option value="drive">جوجل درايف (Google Drive)</option>
+                            <option value="youtube">يوتيوب (YouTube)</option>
+                            <option value="web">موقع عام (Website)</option>
+                        </select>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-sm transition">
+                            <i class="fa-solid fa-plus ml-1"></i> إضافة الرابط
+                        </button>
+                    </form>
+                    <div id="admin-links-list" class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800"></div>
+                </div>
+            </div>
+
+
+            <!-- نشر الوسائط والإبلاغات -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+                    <h3 class="font-bold text-base"><i class="fa-solid fa-photo-film text-blue-700 ml-2"></i>إضافة صور أو فيديوهات أو فويسات</h3>
+                    <p class="text-xs text-slate-500">متاح للممثل والمسؤول. يمكن اختيار أكثر من ملف.</p>
+                    <input id="media-files-input" type="file" multiple accept="image/*,video/*,audio/*" class="w-full text-xs bg-slate-50 dark:bg-slate-800 border border-dashed border-slate-300 rounded-xl p-3">
+                    <input id="media-caption-input" type="text" placeholder="وصف أو عنوان (اختياري)" class="w-full bg-slate-50 dark:bg-slate-800 border rounded-xl px-3 py-2 text-sm">
+                    <button onclick="publishMedia()" class="w-full bg-blue-900 text-white py-2.5 rounded-xl font-bold text-sm">رفع ونشر الملفات</button>
+                </div>
+                <div id="admin-report-box" class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+                    <h3 class="font-bold text-base"><i class="fa-solid fa-bullhorn text-rose-600 ml-2"></i>إضافة إبلاغ (المسؤول فقط)</h3>
+                    <input id="report-title-input" type="text" placeholder="عنوان الإبلاغ" class="w-full bg-slate-50 dark:bg-slate-800 border rounded-xl px-3 py-2 text-sm">
+                    <textarea id="report-body-input" rows="3" placeholder="نص الإبلاغ..." class="w-full bg-slate-50 dark:bg-slate-800 border rounded-xl px-3 py-2 text-sm"></textarea>
+                    <button onclick="publishReport()" class="w-full bg-rose-600 text-white py-2.5 rounded-xl font-bold text-sm">نشر الإبلاغ</button>
+                </div>
+            </div>
+            <section class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-black text-base"><i class="fa-solid fa-folder-open text-blue-700 ml-2"></i>إدارة جميع المنشورات والملفات</h3>
+                    <button type="button" onclick="renderUploadManager()" class="text-xs px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800">تحديث القائمة</button>
+                </div>
+                <p class="text-xs text-slate-500">تظهر الملفات من الأحدث إلى الأقدم. يستطيع الممثل والمسؤول حذف الملازم والوسائط، والمسؤول وحده حذف الإبلاغات.</p>
+                <div class="space-y-2">
+                    <h4 class="font-bold text-sm">الملازم PDF</h4>
+                    <div id="manage-pdfs-list" class="space-y-2"></div>
+                </div>
+                <div class="space-y-2">
+                    <h4 class="font-bold text-sm">الصور والفيديوهات والتسجيلات</h4>
+                    <div id="manage-media-list" class="space-y-2"></div>
+                </div>
+                <div id="manage-reports-section" class="space-y-2">
+                    <h4 class="font-bold text-sm">الإبلاغات</h4>
+                    <div id="manage-reports-list" class="space-y-2"></div>
+                </div>
+            </section>
+
+            <!-- قسم خاص بالمدير فقط -->
+            <div id="super-admin-section" class="hidden space-y-6 pt-4 border-t-2 border-dashed border-slate-300 dark:border-slate-700">
+                <div class="flex items-center gap-2 text-indigo-700 dark:text-indigo-400 font-black text-lg">
+                    <i class="fa-solid fa-user-shield"></i> صلاحيات المدير / المسؤول عن الموقع
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-key text-amber-500"></i> تغيير رموز الدخول
+                        </h3>
+                        <form onsubmit="saveAccessCodes(event)" class="space-y-2.5">
+                            <div>
+                                <label class="text-[11px] font-bold text-slate-500">رمز الطلاب</label>
+                                <input id="code-student-input" required type="text" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[11px] font-bold text-slate-500">رمز الممثل</label>
+                                <input id="code-rep-input" required type="text" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[11px] font-bold text-slate-500">رمز المدير</label>
+                                <input id="code-admin-input" required type="text" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold">
+                            </div>
+                            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-white py-2.5 rounded-xl font-bold text-sm transition">حفظ الرموز الجديدة</button>
+                        </form>
+                    </div>
+
+                    
+
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-4">
+                        <div class="space-y-2">
+                            <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                                <i class="fa-solid fa-database text-emerald-600"></i> النسخ الاحتياطي (JSON Backup)
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                                تصدير نسخة احتياطية كاملة تتضمن الامتحانات، التنبيه، الإعلان المنبثق، التصويتات، الروابط، والرموز.
+                            </p>
+                        </div>
+                        <button onclick="exportBackupJSON()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-download"></i> تصدير نسخة احتياطية JSON
+                        </button>
+                    </div>
+                </div>
+
+                <!-- التحديث البرمجي السريع -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-purple-200 dark:border-purple-800/60 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-bolt text-purple-600"></i> التحديث البرمجي السريع (Quick Update)
+                        </h3>
+                        <span id="quick-update-version-badge" class="text-xs font-bold bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-200 px-2.5 py-1 rounded-full">الإصدار: v1</span>
+                    </div>
+                    <textarea id="quick-json-update-input" dir="ltr" rows="3" placeholder='{"announcement": "تنبيه محدث", "codes": {"student": "2027"}}' class="w-full font-mono text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="applyQuickJsonUpdate()" class="bg-purple-600 hover:bg-purple-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition">
+                            <i class="fa-solid fa-code ml-1"></i> تطبيق تحديث JSON وزيادة الإصدار
+                        </button>
+                        <button onclick="clearCacheAndForceReload()" class="bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition">
+                            <i class="fa-solid fa-rotate ml-1"></i> مسح الكاش وإعادة التحميل
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ======================== الفوتر ======================== -->
+    <footer class="py-5 text-center text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800/70 mt-auto space-y-1">
+        <div>جامعة النور • قسم علم النفس السريري — بوابة ملازمي</div>
+        <div class="font-bold text-slate-800 dark:text-slate-200">الموقع بتصميم فارس صهيب</div>
+    </footer>
+
+    <!-- ======================== شريحة الإعدادات العلوية ======================== -->
+    <div id="settings-drawer" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-5 animate-fade-in">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-lg text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-blue-800 dark:text-blue-400"></i> إعدادات الدخول والصلاحيات
+                </h3>
+                <button onclick="closeSettingsDrawer()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="loginAsRole(event, 'rep')" class="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-sm text-blue-950 dark:text-blue-200"><i class="fa-solid fa-user-tie ml-1"></i> خانة الممثل</span>
+                    <span class="text-[10px] font-bold text-blue-700 dark:text-blue-300">يُطلب في كل دخول</span>
+                </div>
+                <div class="flex gap-2">
+                    <input id="rep-pass-input" type="password" inputmode="numeric" required placeholder="أدخل رمز الممثل" class="flex-1 bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800 rounded-xl px-3 py-2 text-sm font-bold">
+                    <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white px-4 py-2 rounded-xl font-bold text-xs">دخول</button>
+                </div>
+            </form>
+
+            <form onsubmit="loginAsRole(event, 'admin')" class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-sm text-indigo-950 dark:text-indigo-200"><i class="fa-solid fa-crown ml-1"></i> خانة المسؤول عن الموقع (المدير)</span>
+                    <span class="text-[10px] font-bold text-indigo-700 dark:text-indigo-300">دخول بالرمز</span>
+                </div>
+                <div class="flex gap-2">
+                    <input id="admin-pass-input" type="password" inputmode="numeric" required placeholder="أدخل رمز المدير" class="flex-1 bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 rounded-xl px-3 py-2 text-sm font-bold">
+                    <button type="submit" class="bg-indigo-700 hover:bg-indigo-800 text-white px-4 py-2 rounded-xl font-bold text-xs">دخول</button>
+                </div>
+            </form>
+
+            <p id="settings-login-error" class="hidden text-center text-xs font-bold text-rose-600 dark:text-rose-400">
+                <i class="fa-solid fa-triangle-exclamation ml-1"></i> الرمز الذي أدخلته غير صحيح.
+            </p>
+        </div>
+    </div>
+
+    <!-- ======================== نافذة الإعلان المنبثق (24 ساعة) ======================== -->
+    <div id="popup-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-700 animate-fade-in text-center">
+            <div class="p-6 space-y-4">
+                <div class="w-14 h-14 rounded-2xl bg-blue-900 text-white flex items-center justify-center mx-auto text-2xl">
+                    <i class="fa-solid fa-university"></i>
+                </div>
+                <h3 id="popup-title-display" class="font-black text-lg text-slate-900 dark:text-white">جامعة النور علم نفس سريري</h3>
+                <span id="popup-countdown-badge" class="inline-block text-[11px] font-bold bg-blue-50 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200 px-3 py-1 rounded-full"></span>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="closePopupModal(false)" class="flex-1 bg-blue-900 hover:bg-blue-800 text-white py-2.5 rounded-xl font-bold text-sm transition">متابعة</button>
+                    <button onclick="closePopupModal(true)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold transition">إخفاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== نافذة تأكيد حذف الملزمة ======================== -->
+    <div id="confirm-delete-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-700 animate-fade-in text-center space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto text-2xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="font-black text-lg text-slate-900 dark:text-white">تأكيد حذف الملزمة</h3>
+            <p id="confirm-delete-text" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">هل أنت متأكد من حذف هذه الملزمة نهائياً؟</p>
+            <div class="flex gap-2 pt-1">
+                <button id="confirm-delete-yes-btn" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl font-bold text-sm transition">نعم، احذف</button>
+                <button onclick="closeConfirmDeleteModal()" class="flex-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 py-2.5 rounded-xl font-bold text-sm transition">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== نافذة معاينة PDF ======================== -->
+    <div id="pdf-preview-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex flex-col p-3 sm:p-6">
+        <div class="flex items-center justify-between bg-white dark:bg-slate-900 rounded-t-2xl px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+            <h3 id="pdf-preview-title" class="font-bold text-sm sm:text-base truncate">معاينة الملزمة</h3>
+            <button onclick="closePdfPreview()" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">إغلاق</button>
+        </div>
+        <iframe id="pdf-preview-frame" class="flex-1 w-full bg-white rounded-b-2xl border-0"></iframe>
+    </div>
+
+    <!-- ======================== Toast الإشعارات ======================== -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-5 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2 animate-fade-in">
+        <i class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toast-msg"></span>
+    </div>
+
+    <script>
+        // المواد الرسمية الـ 8 (بدون أي ملفات جاهزة)
+        const SUBJECTS = [
+            { id: 'comm',  name: 'مهارات التواصل',      prof: 'م.م مصطفى نبيل',   days: ['السبت'], color: 'from-blue-800 to-blue-600', icon: 'fa-comments' },
+            { id: 'stat',  name: 'الإحصاء الوصفي',       prof: 'م.د عمر سالم',     days: ['السبت'], color: 'from-indigo-800 to-indigo-600', icon: 'fa-chart-column' },
+            { id: 'soc',   name: 'علم النفس الاجتماعي',  prof: 'م.م سجى بلال',     days: ['الأحد'], color: 'from-cyan-800 to-cyan-600', icon: 'fa-users' },
+            { id: 'gen',   name: 'علم النفس العام',      prof: 'م.م غفران حسن',    days: ['الأحد', 'الثلاثاء'], color: 'from-sky-800 to-sky-600', icon: 'fa-brain' },
+            { id: 'dev',   name: 'علم النفس النمو',      prof: 'م.م احسان حميد',   days: ['الاثنين'], color: 'from-teal-800 to-teal-600', icon: 'fa-seedling' },
+            { id: 'eng',   name: 'اللغة الإنكليزية',     prof: '—',                days: ['الاثنين'], color: 'from-violet-800 to-violet-600', icon: 'fa-language' },
+            { id: 'arab',  name: 'اللغة العربية',        prof: '—',                days: ['الاثنين'], color: 'from-emerald-800 to-emerald-600', icon: 'fa-pen-nib' },
+            { id: 'phys',  name: 'علم النفس الفسيولوجي', prof: 'ا.م.د علي سليمان', days: ['الثلاثاء'], color: 'from-slate-800 to-slate-600', icon: 'fa-heart-pulse' },
+        ];
+
+        const SCHEDULE_SLOTS = ['8:30-9:30', '9:30-10:30', '10:30-11:30', '11:30-12:30', '12:30-2:30'];
+        const SCHEDULE_ROWS = [
+            { day: 'السبت',    cells: ['مهارات التواصل\nم.م مصطفى نبيل', 'مهارات التواصل\nم.م مصطفى نبيل', 'مهارات التواصل\nم.م مصطفى نبيل', 'الإحصاء الوصفي\nم.د عمر سالم', 'الإحصاء الوصفي\nم.د عمر سالم'] },
+            { day: 'الأحد',    cells: ['علم النفس العام\nم.م غفران حسن', 'علم النفس العام\nم.م غفران حسن', 'علم النفس الاجتماعي\nم.م سجى بلال', 'علم النفس الاجتماعي\nم.م سجى بلال', ''] },
+            { day: 'الاثنين',  cells: ['علم النفس النمو\nم.م احسان حميد', 'علم النفس النمو\nم.م احسان حميد', 'اللغة الإنكليزية', 'اللغة الإنكليزية', 'اللغة العربية'] },
+            { day: 'الثلاثاء', cells: ['علم النفس الفسيولوجي\nا.م.د علي سليمان', 'علم النفس الفسيولوجي\nا.م.د علي سليمان', 'علم النفس العام\nم.م غفران حسن', 'علم النفس العام\nم.م غفران حسن', ''] },
+        ];
+
+        const LS_THEME = 'malazimi_alnoor_theme';
+        const LS_CODES = 'malazimi_alnoor_codes';
+        const LS_ANNOUNCEMENT = 'malazimi_alnoor_announcement';
+        const LS_EXAMS = 'malazimi_alnoor_exams';
+        const LS_FAVS = 'malazimi_alnoor_favs';
+        const LS_POPUP = 'malazimi_alnoor_popup';
+        const LS_POPUP_DISMISSED = 'malazimi_alnoor_popup_dismissed';
+        const LS_FIREBASE = 'malazimi_alnoor_firebase_config';
+        const LS_ADMIN_PERSIST = 'malazimi_alnoor_admin_persistent';
+        const LS_APP_VERSION = 'malazimi_alnoor_app_version';
+        const LS_POLLS = 'malazimi_alnoor_polls';
+        const LS_VOTED_POLLS = 'malazimi_alnoor_voted_polls';
+        const LS_LINKS = 'malazimi_alnoor_links';
+        const LS_REPORTS = 'malazimi_alnoor_reports';
+
+        const DEFAULT_CODES = { student: '2027', rep: '6969', admin: '441311' };
+        const DEFAULT_ANNOUNCEMENT = 'مرحباً بكم في بوابة ملازمي - جامعة النور (قسم علم النفس السريري).';
+        const DEFAULT_POPUP = { enabled: true, title: 'جامعة النور علم نفس سريري', createdAt: Date.now(), version: 1 };
+
+        let db = null;
+        let allPdfs = [];
+        let currentTab = 'subjects';
+        let selectedSubjectId = null;
+        let selectedDayFilter = 'الكل';
+        let currentRole = null;
+        let activePreviewUrl = null;
+        let toastTimer = null;
+
+        // IndexedDB
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('hidden'), msg.startsWith('خطأ') ? 15000 : 2800);
+        }
+        function copyToClipboard(text, successMsg = 'تم النسخ!') {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); showToast(successMsg); }
+            catch { showToast('تعذر النسخ تلقائياً'); }
+            document.body.removeChild(ta);
+        }
+        function formatBytes(bytes) {
+            if (!bytes) return '0 KB';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+        function isNewPdf(createdAt) { return createdAt && (Date.now() - createdAt) <= 48 * 60 * 60 * 1000; }
+
+        function initTheme() {
+            const saved = localStorage.getItem(LS_THEME);
+            const isDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.classList.toggle('dark', isDark);
+            document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        }
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(LS_THEME, isDark ? 'dark' : 'light');
+            document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        }
+
+        // الدخول والرموز
+        function openSettingsDrawer() {
+            document.getElementById('settings-login-error').classList.add('hidden');
+            document.getElementById('rep-pass-input').value = '';
+            document.getElementById('admin-pass-input').value = '';
+            document.getElementById('settings-drawer').classList.remove('hidden');
+        }
+        function closeSettingsDrawer() { document.getElementById('settings-drawer').classList.add('hidden'); }
+        function exitAdminMode() {
+            if (currentRole !== 'admin') currentRole = null;
+            switchTab('subjects');
+        }
+
+
+        function renderReports() {
+            const reports = getReports();
+            const box = document.getElementById('public-reports-list');
+            if (!box) return;
+            box.innerHTML = reports.map(r=>`<article class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"><h3 class="font-black">${escapeHtml(r.title)}</h3><p class="text-sm mt-2 whitespace-pre-wrap">${escapeHtml(r.body)}</p><p class="text-[10px] text-slate-400 mt-2">${new Date(r.createdAt).toLocaleString('ar-IQ')}</p></article>`).join('') || '<p class="text-sm text-slate-500">لا توجد إبلاغات منشورة حالياً.</p>';
+        }
+
+        // قائمة إدارة كل الملفات والمنشورات، مرتبة من الأحدث إلى الأقدم
+
+        function escapeHtml(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+        // التنقل
+        function switchTab(tab) {
+            if (tab === 'media' && !['rep', 'admin'].includes(currentRole)) {
+                showToast('قسم الوسائط متاح للممثل والمسؤول فقط');
+                tab = 'subjects';
+            }
+            currentTab = tab;
+            ['subjects', 'favorites', 'schedule', 'exams', 'polls', 'links', 'media', 'reports', 'admin'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+            });
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                const active = btn.dataset.tab === tab;
+                btn.className = `nav-tab shrink-0 px-3.5 sm:px-4 py-3 text-xs sm:text-sm font-bold border-b-2 transition flex items-center gap-2 ${
+                    active ? 'border-blue-800 dark:border-blue-400 text-blue-900 dark:text-blue-300' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                }`;
+            });
+            const mediaTabButton = document.querySelector('[data-tab="media"]');
+            if (mediaTabButton) mediaTabButton.classList.toggle('hidden', !['rep', 'admin'].includes(currentRole));
+            document.getElementById('main-tabs-bar').classList.toggle('hidden', tab === 'admin');
+            if (tab === 'subjects') renderSubjectsGrid();
+            if (tab === 'favorites') renderFavorites();
+            if (tab === 'schedule') renderSchedule();
+            if (tab === 'exams') renderExams();
+            if (tab === 'polls') renderPolls();
+            if (tab === 'links') renderLinks();
+            if (tab === 'media') renderMedia();
+            if (tab === 'reports') renderReports();
+            if (tab === 'admin') renderAdmin();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (myCode && tab !== 'admin') sync().then(redraw);
+        }
+
+        // المواد والملازم
+        function filterByDay(day) {
+            selectedDayFilter = day;
+            document.querySelectorAll('.day-chip').forEach(ch => {
+                const active = ch.dataset.day === day;
+                ch.className = `day-chip shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                    active ? 'bg-blue-900 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'
+                }`;
+            });
+            backToSubjects();
+        }
+        function renderSubjectsGrid() {
+            const grid = document.getElementById('subjects-grid-view');
+            const filtered = selectedDayFilter === 'الكل' ? SUBJECTS : SUBJECTS.filter(s => s.days.includes(selectedDayFilter));
+            grid.innerHTML = filtered.map(sub => {
+                const count = allPdfs.filter(p => p.subjectId === sub.id).length;
+                return `
+                <button onclick="openSubject('${sub.id}')" class="text-right bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex flex-col gap-4">
+                    <div class="flex items-center justify-between w-full">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${sub.color} text-white flex items-center justify-center text-xl shadow-sm"><i class="fa-solid ${sub.icon}"></i></div>
+                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${count > 0 ? 'bg-blue-50 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}">${count} ملزمة</span>
+                    </div>
+                    <div>
+                        <h3 class="font-black text-base text-slate-900 dark:text-white">${sub.name}</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><i class="fa-solid fa-chalkboard-user ml-1"></i> ${sub.prof}</p>
+                        <div class="flex flex-wrap gap-1 mt-2.5">${sub.days.map(d => `<span class="text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-lg">${d}</span>`).join('')}</div>
+                    </div>
+                </button>`;
+            }).join('');
+        }
+        function openSubject(id) {
+            selectedSubjectId = id;
+            document.getElementById('subjects-grid-view').classList.add('hidden');
+            document.getElementById('search-results-container').classList.add('hidden');
+            document.getElementById('subject-detail-view').classList.remove('hidden');
+            renderSubjectDetail(id);
+        }
+        function backToSubjects() {
+            selectedSubjectId = null;
+            document.getElementById('subject-detail-view').classList.add('hidden');
+            document.getElementById('subjects-grid-view').classList.remove('hidden');
+            renderSubjectsGrid();
+        }
+        function renderSubjectDetail(id) {
+            const sub = SUBJECTS.find(s => s.id === id);
+            if (!sub) return;
+            document.getElementById('subject-detail-header').innerHTML = `
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center text-2xl shrink-0"><i class="fa-solid ${sub.icon}"></i></div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-black">${sub.name}</h2>
+                        <p class="text-xs sm:text-sm text-blue-100 mt-0.5">${sub.prof} • الأيام: ${sub.days.join('، ')}</p>
+                    </div>
+                </div>`;
+            const list = allPdfs.filter(p => p.subjectId === id);
+            document.getElementById('subject-pdfs-list').innerHTML = list.length === 0
+                ? `<div class="bg-white dark:bg-slate-900 rounded-3xl p-12 text-center border border-dashed border-slate-300 dark:border-slate-700"><i class="fa-regular fa-folder-open text-4xl text-slate-400 mb-3"></i><p class="font-bold text-slate-700 dark:text-slate-200">لا توجد ملازم مرفوعة لهذه المادة حالياً</p></div>`
+                : list.map(renderPdfCard).join('');
+        }
+        function renderPdfCard(pdf) {
+            const sub = SUBJECTS.find(s => s.id === pdf.subjectId);
+            const isFav = getFavorites().includes(pdf.id);
+            const isNew = isNewPdf(pdf.createdAt);
+            const canDelete = currentRole === 'rep' || currentRole === 'admin';
+            const shareText = `📚 ملزمة جديدة - بوابة ملازمي (جامعة النور)\nالمادة: ${sub ? sub.name : ''}\nالعنوان: ${pdf.title}\nالحجم: ${pdf.size}`;
+            return `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 text-xl"><i class="fa-solid fa-file-pdf"></i></div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h4 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white truncate">${escapeHtml(pdf.title)}</h4>
+                            ${isNew ? '<span class="bg-emerald-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">جديد</span>' : ''}
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${sub ? sub.name + ' • ' : ''}${pdf.size} • <span dir="ltr">${pdf.date}</span></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                    <button onclick="toggleFavorite('${pdf.id}')" class="w-9 h-9 rounded-xl border ${isFav ? 'bg-amber-50 border-amber-300 text-amber-500 dark:bg-amber-900/30' : 'bg-slate-50 border-slate-200 text-slate-400 dark:bg-slate-800 dark:border-slate-700'} flex items-center justify-center" title="المفضلة"><i class="fa-${isFav ? 'solid' : 'regular'} fa-star"></i></button>
+                    <button onclick='copyToClipboard(${escapeHtml(JSON.stringify(shareText))}, "تم نسخ إعلان الملزمة!")' class="w-9 h-9 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center" title="نسخ إعلان سريع"><i class="fa-solid fa-share-nodes text-xs"></i></button>
+                    <button onclick="downloadPdf('${pdf.id}')" class="px-3.5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-download"></i> تحميل</button>
+                    ${canDelete ? `<button onclick="requestDeletePdf('${pdf.id}')" class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 flex items-center justify-center" title="حذف الملزمة"><i class="fa-solid fa-trash text-xs"></i></button>` : ''}
+                </div>
+            </div>`;
+        }
+        function handleSearch(query) {
+            const q = query.trim().toLowerCase();
+            const resBox = document.getElementById('search-results-container');
+            if (!q) { resBox.classList.add('hidden'); if (!selectedSubjectId) document.getElementById('subjects-grid-view').classList.remove('hidden'); return; }
+            document.getElementById('subjects-grid-view').classList.add('hidden');
+            document.getElementById('subject-detail-view').classList.add('hidden');
+            resBox.classList.remove('hidden');
+            const matches = allPdfs.filter(p => {
+                const sub = SUBJECTS.find(s => s.id === p.subjectId);
+                return p.title.toLowerCase().includes(q) || (sub && sub.name.toLowerCase().includes(q));
+            });
+            resBox.innerHTML = matches.length === 0 ? `<div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200 dark:border-slate-800">لا توجد نتائج مطابقة.</div>` : matches.map(renderPdfCard).join('');
+        }
+
+        // PDF
+        function closeConfirmDeleteModal() { document.getElementById('confirm-delete-modal').classList.add('hidden'); }
+
+        // المفضلة
+        function getFavorites() { try { return JSON.parse(localStorage.getItem(LS_FAVS)) || []; } catch { return []; } }
+        function toggleFavorite(id) {
+            let favs = getFavorites();
+            favs = favs.includes(id) ? favs.filter(x => x !== id) : [id, ...favs];
+            localStorage.setItem(LS_FAVS, JSON.stringify(favs));
+            updateFavBadge();
+            if (currentTab === 'favorites') renderFavorites();
+            if (selectedSubjectId) renderSubjectDetail(selectedSubjectId);
+        }
+        function updateFavBadge() {
+            const count = getFavorites().filter(id => allPdfs.some(p => p.id === id)).length;
+            const b = document.getElementById('fav-badge');
+            b.textContent = count;
+            b.classList.toggle('hidden', count === 0);
+        }
+        function renderFavorites() {
+            const list = allPdfs.filter(p => getFavorites().includes(p.id));
+            document.getElementById('favorites-list').innerHTML = list.length === 0
+                ? `<div class="bg-white dark:bg-slate-900 rounded-3xl p-12 text-center border border-dashed border-slate-300 dark:border-slate-700"><i class="fa-regular fa-star text-4xl text-slate-400 mb-3"></i><p class="font-bold">قائمة المفضلة فارغة حالياً</p></div>`
+                : list.map(renderPdfCard).join('');
+        }
+
+        // الجدول
+        function renderSchedule() {
+            document.getElementById('schedule-table-wrapper').innerHTML = `
+            <table class="w-full min-w-[700px] text-center border-collapse">
+                <thead><tr class="bg-blue-950 text-white text-xs sm:text-sm"><th class="p-3.5 border border-blue-900">اليوم</th>${SCHEDULE_SLOTS.map(s => `<th class="p-3.5 border border-blue-900" dir="ltr">${s}</th>`).join('')}</tr></thead>
+                <tbody>${SCHEDULE_ROWS.map(r => `<tr class="text-xs sm:text-sm"><td class="p-3.5 font-black bg-blue-50 dark:bg-blue-950/50 text-blue-950 dark:text-blue-200 border border-slate-200 dark:border-slate-800">${r.day}</td>${r.cells.map(c => c ? `<td class="p-3 border border-slate-200 dark:border-slate-800 font-semibold whitespace-pre-line">${c}</td>` : `<td class="p-3 border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-slate-300 dark:text-slate-700">—</td>`).join('')}</tr>`).join('')}</tbody>
+            </table>`;
+        }
+
+        // الامتحانات مع العد التنازلي
+        function updateExamsBadge() {
+            const n = getExams().length;
+            const b = document.getElementById('exams-badge');
+            b.textContent = n;
+            b.classList.toggle('hidden', n === 0);
+        }
+        function renderExams() {
+            const exams = getExams();
+            const c = document.getElementById('exams-list');
+            if (exams.length === 0) {
+                c.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-3xl p-12 text-center border border-dashed border-slate-300 dark:border-slate-700"><i class="fa-solid fa-clipboard-list text-4xl text-slate-400 mb-3"></i><p class="font-bold">لا توجد امتحانات أو ملاحظات منشورة حالياً</p></div>`;
+                return;
+            }
+            c.innerHTML = exams.map(ex => {
+                let countdown = '';
+                if (ex.isoDate) {
+                    const diff = Math.ceil((new Date(ex.isoDate + 'T00:00:00') - new Date(new Date().toISOString().split('T')[0] + 'T00:00:00')) / 86400000);
+                    countdown = diff > 0 ? `<span class="text-[11px] font-bold bg-rose-50 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 px-2.5 py-0.5 rounded-full">باقي ${diff} يوم</span>` : diff === 0 ? `<span class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">اليوم</span>` : '';
+                }
+                const share = `📌 إعلان امتحان - بوابة ملازمي (جامعة النور)\n${ex.title}\nالموعد: ${ex.date}${ex.notes ? '\n' + ex.notes : ''}`;
+                return `
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap"><h3 class="font-black text-base text-slate-900 dark:text-white">${escapeHtml(ex.title)}</h3>${countdown}</div>
+                            <p class="text-xs font-bold text-rose-600 dark:text-rose-400 mt-1"><i class="fa-regular fa-calendar ml-1"></i> ${escapeHtml(ex.date)}</p>
+                        </div>
+                        <button onclick='copyToClipboard(${escapeHtml(JSON.stringify(share))}, "تم نسخ إعلان الامتحان!")' class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-share-nodes text-xs"></i></button>
+                    </div>
+                    ${ex.notes ? `<p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line pt-1 border-t border-slate-100 dark:border-slate-800">${escapeHtml(ex.notes)}</p>` : ''}
+                </div>`;
+            }).join('');
+        }
+        function startEditExam(id) {
+            const ex = getExams().find(x => x.id === id);
+            if (!ex) return;
+            document.getElementById('exam-edit-id').value = ex.id;
+            document.getElementById('exam-title-input').value = ex.title;
+            document.getElementById('exam-date-input').value = ex.date;
+            document.getElementById('exam-iso-input').value = ex.isoDate || '';
+            document.getElementById('exam-notes-input').value = ex.notes || '';
+        }
+        function resetExamForm() { ['exam-edit-id','exam-title-input','exam-date-input','exam-iso-input','exam-notes-input'].forEach(id => document.getElementById(id).value = ''); }
+
+        // الإعلان المنبثق (24 ساعة كحد أقصى)
+        function showPopupAnnouncement(forcePreview = false) {
+            const p = getPopupData();
+            const MAX_MS = 24 * 60 * 60 * 1000;
+            const remainingMs = p.createdAt ? (p.createdAt + MAX_MS) - Date.now() : 0;
+            if (!forcePreview) {
+                if (!p.enabled || !p.title) return;
+                if (p.createdAt && remainingMs <= 0) return;
+                if (localStorage.getItem(LS_POPUP_DISMISSED) === String(p.version)) return;
+            }
+            const hoursLeft = remainingMs > 0 ? Math.max(1, Math.ceil(remainingMs / 3600000)) : 24;
+            document.getElementById('popup-title-display').textContent = p.title || 'جامعة النور علم نفس سريري';
+            document.getElementById('popup-countdown-badge').textContent = `متبقي ${hoursLeft} ساعة (حد أقصى 24 ساعة)`;
+            document.getElementById('popup-modal').classList.remove('hidden');
+        }
+        function closePopupModal(dontShowAgain) {
+            if (dontShowAgain) localStorage.setItem(LS_POPUP_DISMISSED, String(getPopupData().version));
+            document.getElementById('popup-modal').classList.add('hidden');
+        }
+
+        // التصويت
+        function getVotedPolls() { try { return JSON.parse(localStorage.getItem(LS_VOTED_POLLS)) || {}; } catch { return {}; } }
+        function renderPolls() {
+            const polls = getPolls(), voted = getVotedPolls(), c = document.getElementById('polls-list');
+            if (polls.length === 0) { c.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-3xl p-12 text-center border border-dashed border-slate-300 dark:border-slate-700"><i class="fa-solid fa-square-poll-vertical text-4xl text-slate-400 mb-3"></i><p class="font-bold">لا توجد استطلاعات تصويت حالياً</p></div>`; return; }
+            c.innerHTML = polls.map(poll => {
+                const total = poll.options.reduce((s, o) => s + (o.votes || 0), 0);
+                const userChoice = voted[poll.id], hasVoted = userChoice !== undefined;
+                return `<div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex items-start justify-between gap-2"><h3 class="font-black text-base text-slate-900 dark:text-white">${escapeHtml(poll.question)}</h3><span class="text-xs font-bold text-slate-500 shrink-0">${total} صوت</span></div>
+                    <div class="space-y-2.5">${poll.options.map((opt, idx) => {
+                        const pct = total > 0 ? Math.round(((opt.votes || 0) / total) * 100) : 0, isMine = userChoice === idx;
+                        return `<button onclick="voteInPoll('${poll.id}', ${idx})" ${hasVoted ? 'disabled' : ''} class="w-full text-right relative overflow-hidden rounded-2xl border ${isMine ? 'border-indigo-500' : 'border-slate-200 dark:border-slate-700'} bg-slate-50 dark:bg-slate-800/60 p-3.5 transition ${hasVoted ? 'cursor-default' : 'hover:border-indigo-400 cursor-pointer'}">
+                            ${hasVoted ? `<div class="absolute inset-y-0 right-0 ${isMine ? 'bg-indigo-500/20' : 'bg-slate-300/30 dark:bg-slate-600/30'}" style="width:${pct}%"></div>` : ''}
+                            <div class="relative flex items-center justify-between gap-2 text-sm font-bold"><span>${escapeHtml(opt.text)} ${isMine ? '<i class="fa-solid fa-circle-check text-indigo-600 mr-1"></i>' : ''}</span>${hasVoted ? `<span class="text-xs text-slate-600 dark:text-slate-300">${pct}% (${opt.votes || 0})</span>` : ''}</div>
+                        </button>`;
+                    }).join('')}</div>
+                </div>`;
+            }).join('');
+        }
+
+        // الروابط
+        const LINK_META = {
+            whatsapp: { icon: 'fa-brands fa-whatsapp', color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-900/30', label: 'واتساب' },
+            telegram: { icon: 'fa-brands fa-telegram', color: 'text-sky-600 bg-sky-50 dark:bg-sky-900/30', label: 'تليغرام' },
+            drive:    { icon: 'fa-brands fa-google-drive', color: 'text-amber-600 bg-amber-50 dark:bg-amber-900/30', label: 'Google Drive' },
+            youtube:  { icon: 'fa-brands fa-youtube', color: 'text-rose-600 bg-rose-50 dark:bg-rose-900/30', label: 'YouTube' },
+            web:      { icon: 'fa-solid fa-globe', color: 'text-blue-700 bg-blue-50 dark:bg-blue-900/30', label: 'موقع عام' }
+        };
+        function renderLinks() {
+            const links = getLinks(), g = document.getElementById('links-grid');
+            if (links.length === 0) { g.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-900 rounded-3xl p-12 text-center border border-dashed border-slate-300 dark:border-slate-700"><i class="fa-solid fa-link text-4xl text-slate-400 mb-3"></i><p class="font-bold">لا توجد روابط مضافة حالياً</p></div>`; return; }
+            g.innerHTML = links.map(l => {
+                const m = LINK_META[l.type] || LINK_META.web;
+                return `<a href="${safeUrl(l.url)}" target="_blank" rel="noopener noreferrer" class="group bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl ${m.color} flex items-center justify-center text-2xl shrink-0"><i class="${m.icon}"></i></div>
+                    <div class="min-w-0 flex-1"><h3 class="font-bold text-sm text-slate-900 dark:text-white truncate">${escapeHtml(l.title)}</h3><p class="text-[11px] text-slate-500 mt-0.5">${m.label} • فتح الرابط</p></div>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-slate-400 text-xs shrink-0"></i>
+                </a>`;
+            }).join('');
+        }
+
+        // لوحة المدير والممثل
+        function renderAdmin() {
+            const isAdmin = currentRole === 'admin', ver = '2';
+            document.getElementById('role-badge-text').textContent = isAdmin ? 'لوحة المسؤول الكاملة' : 'لوحة تحكم الممثل';
+            document.getElementById('app-version-label').textContent = 'v' + ver;
+            document.getElementById('quick-update-version-badge').textContent = 'الإصدار: v' + ver;
+            document.getElementById('admin-logout-btn').classList.toggle('hidden', !isAdmin);
+            document.getElementById('super-admin-section').classList.toggle('hidden', !isAdmin);
+            document.getElementById('admin-report-box').classList.toggle('hidden', !isAdmin);
+
+            document.getElementById('admin-announcement-input').value = getAnnouncement();
+            document.getElementById('upload-subject-id').innerHTML = SUBJECTS.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+
+            const p = getPopupData();
+            document.getElementById('popup-enabled-input').checked = !!p.enabled;
+            document.getElementById('popup-title-input').value = p.title || 'جامعة النور علم نفس سريري';
+
+            if (isAdmin) rpc('noor_get_codes', { p_code: myCode }).then(c => {
+                ['student','rep','admin'].forEach(k => document.getElementById(`code-${k}-input`).value = c[k]);
+            }).catch(fail);
+
+            const exams = getExams();
+            document.getElementById('admin-exams-list').innerHTML = exams.length === 0 ? `<p class="text-xs text-slate-400 text-center py-3">لا توجد إعلانات امتحانات.</p>`
+                : exams.map(ex => `<div class="flex items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-2xl"><div class="min-w-0"><p class="font-bold text-sm truncate">${escapeHtml(ex.title)}</p><p class="text-xs text-slate-500">${escapeHtml(ex.date)}</p></div><div class="flex gap-1.5 shrink-0"><button onclick="startEditExam('${ex.id}')" class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"><i class="fa-solid fa-pen text-xs"></i></button><button onclick="deleteExam('${ex.id}')" class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-trash text-xs"></i></button></div></div>`).join('');
+            document.getElementById('admin-polls-list').innerHTML = getPolls().map(poll => `<div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/60 px-3 py-2 rounded-xl text-xs"><span class="font-bold truncate">${escapeHtml(poll.question)}</span><button onclick="deletePoll('${poll.id}')" class="text-rose-600 px-2"><i class="fa-solid fa-trash"></i></button></div>`).join('');
+            document.getElementById('admin-links-list').innerHTML = getLinks().map(l => `<div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/60 px-3 py-2 rounded-xl text-xs"><span class="font-bold truncate">${escapeHtml(l.title)}</span><button onclick="deleteLink('${l.id}')" class="text-rose-600 px-2"><i class="fa-solid fa-trash"></i></button></div>`).join('');
+            renderUploadManager();
+        }
+
+
+        // ===================== قاعدة البيانات (Supabase) =====================
+        const SUPABASE_URL = "https://otorayejfrnictayssmx.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_FBvBwbdS8uCcW2Y3vY6YWQ_m0Of7YAH";
+        const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+        let myCode = null, docs = [];
+
+        async function rpc(name, args) {
+            if (!sb) throw new Error('تعذر تحميل مكتبة الاتصال، تحقق من الإنترنت');
+            const { data, error } = await sb.rpc(name, args);
+            if (error) throw error;
+            return data;
+        }
+        function fail(err) { console.error(err); showToast('خطأ: ' + (err.message || err)); }
+        const newId = p => p + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+        const ofKind = k => docs.filter(d => d.kind === k).map(d => ({ ...d.data, id: d.id }));
+        const setting = id => (docs.find(d => d.id === id) || {}).data;
+        const fileUrl = (path, name) => sb.storage.from('noor').getPublicUrl(path, name ? { download: name } : undefined).data.publicUrl;
+        const safeUrl = u => /^https?:\/\//i.test(u || '') ? escapeHtml(u) : '#';
+
+        async function sync() {
+            if (!myCode) return;
+            try { docs = await rpc('noor_get', { p_code: myCode }) || []; }
+            catch (err) { return fail(err); }
+            allPdfs = ofKind('pdf').sort((a, b) => b.createdAt - a.createdAt);
+            document.getElementById('announcement-text').textContent = getAnnouncement();
+            updateFavBadge(); updateExamsBadge();
+        }
+        async function save(kind, id, data) { await rpc('noor_save', { p_code: myCode, p_kind: kind, p_id: id, p_data: data }); await sync(); }
+        async function remove(id) {
+            const path = await rpc('noor_delete', { p_code: myCode, p_id: id });
+            if (path) await sb.storage.from('noor').remove([path]);
+            await sync();
+        }
+        async function uploadFile(file) {
+            if (file.size > 50 * 1024 * 1024) throw new Error('حجم الملف أكبر من 50 ميغابايت');
+            const ext = (file.name.match(/\.[A-Za-z0-9]{1,8}$/) || [''])[0];
+            const path = await rpc('noor_upload', { p_code: myCode, p_ext: ext });
+            const { error } = await sb.storage.from('noor').upload(path, file, { contentType: file.type || 'application/octet-stream' });
+            if (error) throw error;
+            return path;
+        }
+        function redraw() {
+            if (selectedSubjectId) renderSubjectDetail(selectedSubjectId);
+            else if (currentTab === 'subjects') renderSubjectsGrid();
+            const r = { favorites: renderFavorites, exams: renderExams, polls: renderPolls, links: renderLinks, media: renderMedia, reports: renderReports }[currentTab];
+            if (r) r();
+        }
+
+        // ===================== الدخول =====================
+        async function handleStudentLogin(e) {
+            e.preventDefault();
+            const val = document.getElementById('student-pass-input').value.trim();
+            const errBox = document.getElementById('student-login-error');
+            errBox.classList.add('hidden');
+            try {
+                if (!await rpc('noor_login', { p_code: val })) return errBox.classList.remove('hidden');
+            } catch (err) { return fail(err); }
+            myCode = val; currentRole = null;
+            await sync();
+            document.getElementById('student-gate').classList.add('hidden');
+            switchTab('subjects');
+            showPopupAnnouncement(false);
+            showToast('أهلاً بك في بوابة ملازمي');
+        }
+        async function loginAsRole(e, role) {
+            e.preventDefault();
+            const input = document.getElementById(role === 'rep' ? 'rep-pass-input' : 'admin-pass-input').value.trim();
+            const errBox = document.getElementById('settings-login-error');
+            errBox.classList.add('hidden');
+            let real;
+            try { real = await rpc('noor_login', { p_code: input }); } catch (err) { return fail(err); }
+            if (!(real === 'admin' || (role === 'rep' && real === 'rep'))) return errBox.classList.remove('hidden');
+            myCode = input; currentRole = real;
+            await sync();
+            closeSettingsDrawer();
+            document.getElementById('student-gate').classList.add('hidden');
+            switchTab('admin');
+            showToast(real === 'admin' ? 'تم الدخول بصلاحية المسؤول' : 'تم الدخول إلى لوحة الممثل');
+        }
+        function logoutAdminSession() {
+            currentRole = null; myCode = null; docs = []; allPdfs = [];
+            document.getElementById('student-pass-input').value = '';
+            document.getElementById('student-gate').classList.remove('hidden');
+            switchTab('subjects');
+            showToast('تم تسجيل الخروج من حساب المدير');
+        }
+        async function saveAccessCodes(e) {
+            e.preventDefault();
+            const v = id => document.getElementById(id).value.trim();
+            try {
+                await rpc('noor_set_codes', { p_code: myCode, p_student: v('code-student-input'), p_rep: v('code-rep-input'), p_admin: v('code-admin-input') });
+                myCode = v('code-admin-input');
+                showToast('تم حفظ رموز الدخول الثلاثة');
+            } catch { showToast('تعذر الحفظ: ثلاثة رموز مختلفة، كل رمز 4 خانات على الأقل'); }
+        }
+
+        // ===================== الملازم =====================
+        async function handleUploadPdf(e) {
+            e.preventDefault();
+            const form = e.target, btn = form.querySelector('[type="submit"]');
+            const file = document.getElementById('upload-file-input').files[0];
+            if (!file) return;
+            const meta = {
+                subjectId: document.getElementById('upload-subject-id').value,
+                title: document.getElementById('upload-title-input').value.trim(),
+                fileName: file.name, size: formatBytes(file.size),
+                date: new Date().toISOString().split('T')[0], createdAt: Date.now()
+            };
+            if (btn) btn.disabled = true;
+            showToast('⏳ جاري الرفع...');
+            try {
+                meta.path = await uploadFile(file);
+                await save('pdf', newId('pdf'), meta);
+                form.reset(); renderSubjectsGrid(); renderUploadManager();
+                showToast('تم رفع الملزمة وتظهر الآن للجميع');
+            } catch (err) { fail(err); }
+            if (btn) btn.disabled = false;
+        }
+        function previewPdf(id) {
+            const pdf = allPdfs.find(p => p.id === id);
+            if (!pdf) return;
+            window.open(fileUrl(pdf.path), '_blank');
+        }
+        function closePdfPreview() { document.getElementById('pdf-preview-modal').classList.add('hidden'); }
+        function downloadPdf(id) {
+            const pdf = allPdfs.find(p => p.id === id);
+            if (!pdf) return;
+            const ext = (pdf.fileName.match(/\.[A-Za-z0-9]{1,8}$/) || ['.pdf'])[0];
+            window.location.href = fileUrl(pdf.path, (pdf.title || 'lecture').replace(/[\\/:*?"<>|]/g, '_') + ext);
+        }
+        function requestDeletePdf(id) {
+            const pdf = allPdfs.find(p => p.id === id);
+            if (!pdf) return;
+            document.getElementById('confirm-delete-text').textContent = `هل أنت متأكد من حذف الملزمة "${pdf.title}" نهائياً؟`;
+            document.getElementById('confirm-delete-yes-btn').onclick = async () => {
+                closeConfirmDeleteModal();
+                try { await remove(id); redraw(); showToast('تم حذف الملزمة نهائياً'); } catch (err) { fail(err); }
+            };
+            document.getElementById('confirm-delete-modal').classList.remove('hidden');
+        }
+
+        // ===================== الوسائط والإبلاغات =====================
+        async function publishMedia() {
+            if (!['rep','admin'].includes(currentRole)) return showToast('هذه الخاصية للممثل والمسؤول فقط');
+            const input = document.getElementById('media-files-input');
+            const files = [...(input.files || [])];
+            if (!files.length) return showToast('اختر ملفاً واحداً على الأقل');
+            const caption = document.getElementById('media-caption-input').value.trim();
+            showToast('⏳ جاري الرفع...');
+            try {
+                for (const file of files) {
+                    const path = await uploadFile(file);
+                    await save('media', newId('m'), { name: file.name, type: file.type, caption, path, createdAt: Date.now() });
+                }
+                input.value = ''; document.getElementById('media-caption-input').value = '';
+                renderMedia(); renderUploadManager(); showToast('تم نشر الملفات');
+            } catch (err) { fail(err); }
+        }
+        function renderMedia() {
+            const box = document.getElementById('public-media-list');
+            if (!box) return;
+            box.innerHTML = ofKind('media').map(item => {
+                const url = fileUrl(item.path), type = item.type || '';
+                const media = type.startsWith('image/') ? `<img src="${url}" class="w-full max-h-80 object-contain rounded-xl bg-slate-100" alt="">` :
+                    type.startsWith('video/') ? `<video controls class="w-full rounded-xl" src="${url}"></video>` :
+                    type.startsWith('audio/') ? `<audio controls class="w-full" src="${url}"></audio>` :
+                    `<a href="${url}" target="_blank" rel="noopener" class="text-blue-700 font-bold text-sm">فتح الملف</a>`;
+                return `<article class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">${media}<p class="text-sm font-bold">${escapeHtml(item.caption || item.name)}</p><p class="text-[10px] text-slate-400">${new Date(item.createdAt).toLocaleString('ar-IQ')}</p></article>`;
+            }).join('') || '<p class="text-sm text-slate-500">لا توجد وسائط منشورة حالياً.</p>';
+        }
+        function renderAdminMedia() {}
+        function getReports() { return ofKind('report'); }
+        async function publishReport() {
+            if (currentRole !== 'admin') return showToast('نشر الإبلاغات متاح للمسؤول فقط');
+            const title = document.getElementById('report-title-input').value.trim();
+            const body = document.getElementById('report-body-input').value.trim();
+            if (!title || !body) return showToast('أدخل عنوان الإبلاغ ونصه');
+            try {
+                await save('report', newId('rep'), { title, body, createdAt: Date.now() });
+                document.getElementById('report-title-input').value = '';
+                document.getElementById('report-body-input').value = '';
+                renderReports(); renderUploadManager(); showToast('تم نشر الإبلاغ');
+            } catch (err) { fail(err); }
+        }
+        function renderUploadManager() {
+            if (!['rep', 'admin'].includes(currentRole)) return;
+            const row = (name, date, kind, id) => `<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><div class="min-w-0"><p class="text-sm font-bold break-words">${escapeHtml(name || 'ملف بدون اسم')}</p><p class="text-[10px] text-slate-500 mt-1">${date ? new Date(date).toLocaleString('ar-IQ') : ''}</p></div><button type="button" onclick="deleteManagedItem('${kind}','${id}')" class="shrink-0 px-3 py-2 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold"><i class="fa-solid fa-trash ml-1"></i>حذف</button></div>`;
+            document.getElementById('manage-pdfs-list').innerHTML = allPdfs.map(x => row(x.title, x.createdAt, 'pdf', x.id)).join('') || '<p class="text-xs text-slate-500 p-2">لا توجد ملازم مرفوعة.</p>';
+            document.getElementById('manage-media-list').innerHTML = ofKind('media').map(x => row(x.caption || x.name, x.createdAt, 'media', x.id)).join('') || '<p class="text-xs text-slate-500 p-2">لا توجد وسائط مرفوعة.</p>';
+            document.getElementById('manage-reports-section').classList.toggle('hidden', currentRole !== 'admin');
+            document.getElementById('manage-reports-list').innerHTML = currentRole === 'admin'
+                ? getReports().map(x => row(x.title, x.createdAt, 'report', x.id)).join('') || '<p class="text-xs text-slate-500 p-2">لا توجد إبلاغات.</p>' : '';
+        }
+        async function deleteManagedItem(kind, id) {
+            if (!['rep', 'admin'].includes(currentRole)) return showToast('ليس لديك صلاحية الحذف');
+            const labels = {pdf:'الملزمة', media:'الوسيط', report:'الإبلاغ'};
+            if (!confirm(`هل تريد حذف ${labels[kind] || 'العنصر'} نهائياً؟`)) return;
+            try { await remove(id); renderMedia(); renderReports(); renderUploadManager(); showToast('تم الحذف بنجاح'); }
+            catch (err) { fail(err); }
+        }
+
+        // ===================== الامتحانات =====================
+        function getExams() { return ofKind('exam'); }
+        async function handleSaveExam(e) {
+            e.preventDefault();
+            const v = id => document.getElementById(id).value.trim();
+            try {
+                await save('exam', v('exam-edit-id') || newId('ex'), { title: v('exam-title-input'), date: v('exam-date-input'), isoDate: v('exam-iso-input'), notes: v('exam-notes-input') });
+                resetExamForm(); renderAdmin(); showToast('تم حفظ إعلان الامتحان');
+            } catch (err) { fail(err); }
+        }
+        async function deleteDoc(id, msg) {
+            if (!confirm('هل تريد الحذف نهائياً؟')) return;
+            try { await remove(id); renderAdmin(); showToast(msg); } catch (err) { fail(err); }
+        }
+        function deleteExam(id) { return deleteDoc(id, 'تم حذف الإعلان'); }
+
+        // ===================== الإعلانات =====================
+        function getAnnouncement() { return (setting('announcement') || {}).text || DEFAULT_ANNOUNCEMENT; }
+        function getPopupData() { return { ...DEFAULT_POPUP, createdAt: 0, ...(setting('popup') || {}) }; }
+        async function savePopupSettings() {
+            try {
+                await save('setting', 'popup', { enabled: document.getElementById('popup-enabled-input').checked,
+                    title: document.getElementById('popup-title-input').value.trim() || 'جامعة النور علم نفس سريري',
+                    createdAt: Date.now(), version: Date.now() });
+                showToast('تم حفظ الإعلان المنبثق (24 ساعة)');
+            } catch (err) { fail(err); }
+        }
+        async function saveAnnouncement() {
+            const text = document.getElementById('admin-announcement-input').value.trim() || DEFAULT_ANNOUNCEMENT;
+            try { await save('setting', 'announcement', { text }); showToast('تم تحديث الشريط العلوي'); } catch (err) { fail(err); }
+        }
+
+        // ===================== التصويت والروابط =====================
+        function getPolls() { return ofKind('poll'); }
+        async function voteInPoll(pollId, optIdx) {
+            const voted = getVotedPolls();
+            if (voted[pollId] !== undefined) return;
+            voted[pollId] = optIdx;
+            localStorage.setItem(LS_VOTED_POLLS, JSON.stringify(voted));
+            try { await rpc('noor_vote', { p_code: myCode, p_id: pollId, p_idx: optIdx }); await sync(); showToast('تم تسجيل صوتك'); }
+            catch (err) { delete voted[pollId]; localStorage.setItem(LS_VOTED_POLLS, JSON.stringify(voted)); fail(err); }
+            renderPolls();
+        }
+        async function handleCreatePoll(e) {
+            e.preventDefault();
+            const form = e.target;
+            const question = document.getElementById('poll-question-input').value.trim();
+            const lines = document.getElementById('poll-options-input').value.split('\n').map(x => x.trim()).filter(Boolean);
+            if (lines.length < 2) return showToast('أدخل خيارين على الأقل');
+            try { await save('poll', newId('poll'), { question, options: lines.map(text => ({ text, votes: 0 })) }); form.reset(); renderAdmin(); showToast('تم نشر التصويت'); }
+            catch (err) { fail(err); }
+        }
+        function deletePoll(id) { return deleteDoc(id, 'تم حذف التصويت'); }
+        function getLinks() { return ofKind('link'); }
+        async function handleAddLink(e) {
+            e.preventDefault();
+            const form = e.target, v = id => document.getElementById(id).value.trim();
+            try { await save('link', newId('lnk'), { title: v('link-title-input'), url: v('link-url-input'), type: v('link-type-input') }); form.reset(); renderAdmin(); showToast('تمت إضافة الرابط'); }
+            catch (err) { fail(err); }
+        }
+        function deleteLink(id) { return deleteDoc(id, 'تم حذف الرابط'); }
+
+        // ===================== النسخ والتحديث =====================
+        function exportBackupJSON() {
+            const backup = { exportedAt: new Date().toISOString(), items: docs };
+            const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+            const a = document.createElement('a');
+            a.href = url; a.download = `malazimi_alnoor_backup_${new Date().toISOString().split('T')[0]}.json`; a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('تم تصدير النسخة الاحتياطية JSON');
+        }
+        async function applyQuickJsonUpdate() {
+            let obj;
+            try { obj = JSON.parse(document.getElementById('quick-json-update-input').value.trim() || '{}'); }
+            catch { return showToast('خطأ في صيغة JSON!'); }
+            try {
+                if (obj.announcement) await save('setting', 'announcement', { text: String(obj.announcement) });
+                if (obj.popup) await save('setting', 'popup', { ...obj.popup, createdAt: Date.now(), version: Date.now() });
+                if (obj.codes) {
+                    const c = { ...await rpc('noor_get_codes', { p_code: myCode }), ...obj.codes };
+                    await rpc('noor_set_codes', { p_code: myCode, p_student: String(c.student), p_rep: String(c.rep), p_admin: String(c.admin) });
+                    myCode = String(c.admin);
+                }
+                renderAdmin(); showToast('تم تطبيق التحديث');
+            } catch (err) { fail(err); }
+        }
+        function clearCacheAndForceReload() {
+            localStorage.removeItem(LS_POPUP_DISMISSED);
+            window.location.reload();
+        }
+
+        window.onload = function() {
+            initTheme();
+            document.getElementById('announcement-text').textContent = DEFAULT_ANNOUNCEMENT;
+            currentRole = null;
+            document.getElementById('student-gate').classList.remove('hidden');
+            switchTab('subjects');
+        };
+        document.addEventListener('visibilitychange', async () => {
+            if (!document.hidden && myCode && currentTab !== 'admin') { await sync(); redraw(); }
+        });
+    </script>
+</body>
+</html>
