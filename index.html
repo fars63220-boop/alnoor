@@ -572,18 +572,18 @@
             { id: 'stat',  name: 'الإحصاء الوصفي',       prof: 'م.د عمر سالم',     days: ['السبت'], color: 'from-indigo-800 to-indigo-600', icon: 'fa-chart-column' },
             { id: 'soc',   name: 'علم النفس الاجتماعي',  prof: 'م.م سجى بلال',     days: ['الأحد'], color: 'from-cyan-800 to-cyan-600', icon: 'fa-users' },
             { id: 'gen',   name: 'علم النفس العام',      prof: 'م.م غفران حسن',    days: ['الأحد', 'الثلاثاء'], color: 'from-sky-800 to-sky-600', icon: 'fa-brain' },
-            { id: 'dev',   name: 'علم النفس النمو',      prof: 'م.م احسان حميد',   days: ['الاثنين'], color: 'from-teal-800 to-teal-600', icon: 'fa-seedling' },
-            { id: 'eng',   name: 'اللغة الإنكليزية',     prof: '—',                days: ['الاثنين'], color: 'from-violet-800 to-violet-600', icon: 'fa-language' },
-            { id: 'arab',  name: 'اللغة العربية',        prof: '—',                days: ['الاثنين'], color: 'from-emerald-800 to-emerald-600', icon: 'fa-pen-nib' },
+            { id: 'dev',   name: 'علم النفس النمو',      prof: 'م.م سيل فائز',   days: ['الاثنين'], color: 'from-teal-800 to-teal-600', icon: 'fa-seedling' },
+            { id: 'eng',   name: 'اللغة الإنكليزية',     prof: 'م.م هبة محمد',                days: ['الاثنين'], color: 'from-violet-800 to-violet-600', icon: 'fa-language' },
+            { id: 'comp',  name: 'الحاسوب',               prof: '—',                days: ['الاثنين'], color: 'from-emerald-800 to-emerald-600', icon: 'fa-computer' },
             { id: 'phys',  name: 'علم النفس الفسيولوجي', prof: 'ا.م.د علي سليمان', days: ['الثلاثاء'], color: 'from-slate-800 to-slate-600', icon: 'fa-heart-pulse' },
         ];
 
-        const SCHEDULE_SLOTS = ['8:30-9:30', '9:30-10:30', '10:30-11:30', '11:30-12:30', '12:30-2:30'];
+        const SCHEDULE_SLOTS = ['8:30-9:30', '9:30-10:30', '10:30-11:30', '11:30-12:30', '12:30-1:30', '1:30-2:30', '2:30-3:30'];
         const SCHEDULE_ROWS = [
-            { day: 'السبت',    cells: ['مهارات التواصل\nم.م مصطفى نبيل', 'مهارات التواصل\nم.م مصطفى نبيل', 'مهارات التواصل\nم.م مصطفى نبيل', 'الإحصاء الوصفي\nم.د عمر سالم', 'الإحصاء الوصفي\nم.د عمر سالم'] },
-            { day: 'الأحد',    cells: ['علم النفس العام\nم.م غفران حسن', 'علم النفس العام\nم.م غفران حسن', 'علم النفس الاجتماعي\nم.م سجى بلال', 'علم النفس الاجتماعي\nم.م سجى بلال', ''] },
-            { day: 'الاثنين',  cells: ['علم النفس النمو\nم.م احسان حميد', 'علم النفس النمو\nم.م احسان حميد', 'اللغة الإنكليزية', 'اللغة الإنكليزية', 'اللغة العربية'] },
-            { day: 'الثلاثاء', cells: ['علم النفس الفسيولوجي\nا.م.د علي سليمان', 'علم النفس الفسيولوجي\nا.م.د علي سليمان', 'علم النفس العام\nم.م غفران حسن', 'علم النفس العام\nم.م غفران حسن', ''] },
+            { day: 'السبت', cells: ['مهارات التواصل\nم.م مصطفى نبيل', 'مهارات التواصل\nم.م مصطفى نبيل', 'مهارات التواصل\nم.م مصطفى نبيل', 'الإحصاء الوصفي\nم.د عمر سالم', 'الإحصاء الوصفي\nم.د عمر سالم', 'الإحصاء الوصفي\nم.د عمر سالم', ''] },
+            { day: 'الأحد', cells: ['علم النفس الاجتماعي\nم.م سجى بلال', 'علم النفس الاجتماعي\nم.م سجى بلال', 'علم النفس العام\nم.م غفران حسن', 'علم النفس العام\nم.م غفران حسن', '', '', ''] },
+            { day: 'الاثنين', cells: ['علم النفس النمو\nم.م سيل فائز', 'علم النفس النمو\nم.م سيل فائز', 'اللغة الإنكليزية\nم.م هبة محمد', 'اللغة الإنكليزية\nم.م هبة محمد', 'حاسوب', 'حاسوب', 'حاسوب'] },
+            { day: 'الثلاثاء', cells: ['علم النفس العام\nم.م غفران حسن', 'علم النفس العام\nم.م غفران حسن', 'علم النفس الفسيولوجي\nا.م.د علي سليمان', 'علم النفس الفسيولوجي\nا.م.د علي سليمان', '', '', ''] },
         ];
 
         const LS_THEME = 'malazimi_alnoor_theme';
@@ -680,10 +680,6 @@
 
         // التنقل
         function switchTab(tab) {
-            if (tab === 'media' && !['rep', 'admin'].includes(currentRole)) {
-                showToast('قسم الوسائط متاح للممثل والمسؤول فقط');
-                tab = 'subjects';
-            }
             currentTab = tab;
             ['subjects', 'favorites', 'schedule', 'exams', 'polls', 'links', 'media', 'reports', 'admin'].forEach(t => {
                 document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
@@ -694,8 +690,6 @@
                     active ? 'border-blue-800 dark:border-blue-400 text-blue-900 dark:text-blue-300' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`;
             });
-            const mediaTabButton = document.querySelector('[data-tab="media"]');
-            if (mediaTabButton) mediaTabButton.classList.toggle('hidden', !['rep', 'admin'].includes(currentRole));
             document.getElementById('main-tabs-bar').classList.toggle('hidden', tab === 'admin');
             if (tab === 'subjects') renderSubjectsGrid();
             if (tab === 'favorites') renderFavorites();
@@ -1018,7 +1012,7 @@
             if (file.size > 50 * 1024 * 1024) throw new Error('حجم الملف أكبر من 50 ميغابايت');
             const ext = (file.name.match(/\.[A-Za-z0-9]{1,8}$/) || [''])[0];
             const path = await rpc('noor_upload', { p_code: myCode, p_ext: ext });
-            const { error } = await sb.storage.from('noor').upload(path, file, { contentType: file.type || 'application/octet-stream' });
+            const { error } = await sb.storage.from('noor').upload(path, file, { contentType: typeOf(file.name, file.type) || 'application/octet-stream' });
             if (error) throw error;
             return path;
         }
@@ -1129,26 +1123,33 @@
             const files = [...(input.files || [])];
             if (!files.length) return showToast('اختر ملفاً واحداً على الأقل');
             const caption = document.getElementById('media-caption-input').value.trim();
-            showToast('⏳ جاري الرفع...');
+            const big = files.find(f => f.size > 50 * 1024 * 1024);
+            if (big) return showToast('خطأ: حجم "' + big.name + '" أكبر من 50 ميغابايت، اضغطه أو انشره كرابط');
+            showToast('⏳ جاري الرفع... لا تغلق الصفحة');
             try {
                 for (const file of files) {
                     const path = await uploadFile(file);
-                    await save('media', newId('m'), { name: file.name, type: file.type, caption, path, createdAt: Date.now() });
+                    await save('media', newId('m'), { name: file.name, type: typeOf(file.name, file.type), caption, path, createdAt: Date.now() });
                 }
                 input.value = ''; document.getElementById('media-caption-input').value = '';
                 renderMedia(); renderUploadManager(); showToast('تم نشر الملفات');
             } catch (err) { fail(err); }
         }
+        const TYPES = { jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', gif:'image/gif', webp:'image/webp', mp4:'video/mp4', m4v:'video/mp4', mov:'video/quicktime', webm:'video/webm', '3gp':'video/3gpp', mp3:'audio/mpeg', m4a:'audio/mp4', aac:'audio/aac', ogg:'audio/ogg', opus:'audio/ogg', wav:'audio/wav', amr:'audio/amr' };
+        const typeOf = (name, type) => type || TYPES[String(name).split('.').pop().toLowerCase()] || '';
+        let mediaShown = null;
         function renderMedia() {
             const box = document.getElementById('public-media-list');
             if (!box) return;
-            box.innerHTML = ofKind('media').map(item => {
-                const url = fileUrl(item.path), type = item.type || '';
-                const media = type.startsWith('image/') ? `<img src="${url}" class="w-full max-h-80 object-contain rounded-xl bg-slate-100" alt="">` :
-                    type.startsWith('video/') ? `<video controls class="w-full rounded-xl" src="${url}"></video>` :
-                    type.startsWith('audio/') ? `<audio controls class="w-full" src="${url}"></audio>` :
-                    `<a href="${url}" target="_blank" rel="noopener" class="text-blue-700 font-bold text-sm">فتح الملف</a>`;
-                return `<article class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">${media}<p class="text-sm font-bold">${escapeHtml(item.caption || item.name)}</p><p class="text-[10px] text-slate-400">${new Date(item.createdAt).toLocaleString('ar-IQ')}</p></article>`;
+            const list = ofKind('media'), key = JSON.stringify(list);
+            if (key === mediaShown) return; // لا تقطع تشغيل الفيديو
+            mediaShown = key;
+            box.innerHTML = list.map(item => {
+                const url = fileUrl(item.path), type = typeOf(item.name, item.type);
+                const media = type.startsWith('image/') ? `<a href="${url}" target="_blank" rel="noopener"><img src="${url}" loading="lazy" class="w-full max-h-80 object-contain rounded-xl bg-slate-100" alt=""></a>` :
+                    type.startsWith('video/') ? `<video controls playsinline preload="metadata" class="w-full rounded-xl bg-black" src="${url}#t=0.1"></video>` :
+                    type.startsWith('audio/') ? `<audio controls preload="metadata" class="w-full" src="${url}"></audio>` : '';
+                return `<article class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">${media}<p class="text-sm font-bold break-words">${escapeHtml(item.caption || item.name)}</p><p class="text-[10px] text-slate-400">${new Date(item.createdAt).toLocaleString('ar-IQ')}</p><div class="flex gap-4 text-xs font-bold text-blue-700 dark:text-blue-300"><a href="${url}" target="_blank" rel="noopener">فتح</a><a href="${fileUrl(item.path, item.name)}">تحميل</a></div></article>`;
             }).join('') || '<p class="text-sm text-slate-500">لا توجد وسائط منشورة حالياً.</p>';
         }
         function renderAdminMedia() {}
